@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embaci</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500&family=Bodoni+Moda:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<meta name="claude:search" content="An artist website for Embaci with an about page, a swipeable portfolio gallery and a CV. Minimal single-column text layout over a full-page looping performance video, in the style of a simple portfolio site.">
+<style>
+/* one narrow column, text first, red linen accent */
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--mute:#ddd;--line:rgba(255,255,255,.3);--red:#fff;--display:"Helvetica Neue",Helvetica,Arial,sans-serif;--body:"Helvetica Neue",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:300 16px/1.6 var(--body);padding:24px 20px 80px;min-height:100vh;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+#bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;background:#000}
+#veil{position:fixed;inset:0;z-index:-1;background:#000;opacity:0;transition:opacity .4s}
+body.inner #veil{opacity:.78}
+a{color:inherit;text-underline-offset:3px}a:hover{color:var(--red)}a:focus-visible{outline:2px solid var(--red)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>
+#p-about{max-width:880px;margin:0 auto;padding:0 0 12vh;font-size:clamp(17px,2vw,21px);line-height:1.7;font-weight:300;text-align:left;text-wrap:pretty}
+#p-about p{color:rgba(255,255,255,.88)}
+#p-about p+p{margin-top:1.5em}
+#p-about p:first-child{font-size:1.4em;line-height:1.45;font-weight:200;color:#fff;padding-bottom:1em;border-bottom:1px solid rgba(255,255,255,.25)}
+#p-about p:last-child{color:rgba(255,255,255,.88)}
+#p-about a{transition:text-shadow .35s ease}#p-about a:hover,#p-about a:focus-visible{color:#fff;text-shadow:0 0 8px rgba(255,255,255,.9),0 0 24px rgba(150,190,255,.7)}
+#p-cv li{font-size:18px;font-weight:400;color:rgba(255,255,255,.96);line-height:1.55;padding:15px 0}
+#p-cv li span{white-space:nowrap;color:rgba(255,255,255,.75)}
+#p-cv .cvhead{color:#fff;font-size:20px;font-weight:200;line-height:1.5;margin-bottom:40px}
+#p-cv{padding-bottom:12vh}
+#p-cv li{grid-template-columns:104px 1fr;gap:4px 16px}
+#p-cv li span{grid-column:1;grid-row:1}
+#p-cv li:not(:has(span)){display:block;padding-left:120px}
+@media (max-width:560px){#p-cv li{grid-template-columns:1fr}#p-cv li:not(:has(span)){padding-left:0}}
+</style>
+<style>
+@media (hover:hover) and (pointer:fine){html,body,a{cursor:none}}
+#flare{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:50;mix-blend-mode:screen;opacity:0;transition:opacity .3s}
+#flare.on{opacity:1}
+#flare i{position:absolute;display:block;border-radius:50%;transform:translate(-50%,-50%)}
+#flare .core{width:12px;height:12px;background:radial-gradient(circle,#fff 0,#fff 30%,rgba(190,215,255,.8) 55%,rgba(110,160,255,0) 75%);box-shadow:0 0 18px 8px rgba(150,190,255,.6)}
+#flare .streak{width:90px;height:2px;background:linear-gradient(90deg,transparent,rgba(210,230,255,.95) 50%,transparent);border-radius:2px;filter:blur(.5px)}
+#flare .halo{width:150px;height:150px;background:radial-gradient(circle,rgba(190,215,255,.55),rgba(120,170,255,.18) 40%,rgba(120,170,255,0) 70%)}
+.page p,.page li{color:rgba(255,255,255,.6)}
+#flare .g{opacity:.55}
+@media (hover:none){#flare{display:none}}
+body:not(:has(#p-home.on)) #flare{display:none}
+@media (hover:hover) and (pointer:fine){body:not(:has(#p-home.on)),body:not(:has(#p-home.on)) a{cursor:auto!important}body:not(:has(#p-home.on)) a{cursor:pointer!important}}
+</style>
+<style>
+#links{position:fixed;left:0;right:0;bottom:20px;display:flex;justify-content:center;gap:28px;z-index:5;font-size:16px;font-weight:300}
+#links a{text-decoration:none}
+body{text-shadow:none!important;overflow-x:clip}
+h1 .w.in:not(:hover){animation:bob 3.6s ease-in-out 2.2s infinite}
+@keyframes bob{0%,100%{transform:none}50%{transform:translateY(-.07em) rotate(-2deg)}}
+.w{display:inline-block;white-space:pre}
+.w.pre{opacity:0;filter:blur(20px);transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(var(--s));letter-spacing:.4em}
+.w.pre.in{opacity:1;filter:blur(0);transform:none;letter-spacing:0;transition:opacity .5s ease var(--d),filter .9s ease var(--d),letter-spacing 1.2s cubic-bezier(.2,1.4,.3,1) var(--d),transform 1.1s cubic-bezier(.17,1.7,.3,1) var(--d)}
+.w:hover{animation:wob .7s ease;color:#fff;text-shadow:0 0 10px #fff,0 0 34px rgba(150,190,255,.9),0 0 80px rgba(110,160,255,.7)}
+@keyframes wob{0%{transform:none}15%{transform:rotate(-9deg) scale(1.45)}35%{transform:rotate(7deg) scale(.8) skewX(18deg)}55%{transform:rotate(-4deg) scale(1.25)}75%{transform:rotate(2deg) scale(.95)}100%{transform:none}}
+h1 a{transition:text-shadow .35s ease,color .35s ease}
+h1 a:hover,h1 a:focus-visible{color:#fff;outline:none;text-shadow:0 0 8px rgba(255,255,255,1),0 0 24px rgba(190,215,255,.95),0 0 56px rgba(130,175,255,.8),0 0 110px rgba(100,150,255,.6)}
+header{min-height:calc(100vh - 100px);align-items:center;margin-bottom:0}
+header{width:100vw;margin-left:calc(50% - 50vw);padding:0 20px}
+header h1{grid-column:1/-1;grid-row:1;white-space:nowrap;font-size:clamp(65px,15.6vw,270px);line-height:1;align-self:center;text-align:center}
+nav a[href="#about"],nav a[href="#cv"]{align-self:start;position:relative;z-index:2}
+body:has(#p-cv.on) header,body:has(#p-about.on) header{min-height:0;margin-bottom:56px}
+body:has(#p-cv.on) h1,body:has(#p-about.on) h1{font-size:56px;grid-column:2}
+body:has(#p-cv.on) header,body:has(#p-about.on) header{width:auto;margin-left:0;padding:0}
+body:has(#p-cv.on) nav a,body:has(#p-about.on) nav a{align-self:center}
+</style>
+<style>
+body:has(#p-home.on) header h1{margin-bottom:8vh}
+html body:has(#p-home.on) header nav{justify-content:flex-start}
+body:has(#p-home.on) header h1,body:has(#p-home.on) header h1 a{font-family:"Bodoni Moda","Didot",Georgia,serif;font-style:italic;font-weight:400;-webkit-text-stroke:0;letter-spacing:.01em}
+body:has(#p-home.on) header{align-content:center}
+body:has(#p-home.on) header h1{margin-bottom:3vh;align-self:end}
+body:has(#p-home.on) header nav{grid-row:2;align-self:start}
+body:has(#p-home.on) header h1{font-size:clamp(52px,10vw,170px)}
+body:has(#p-home.on) header h1 a{color:#fff;text-shadow:0 0 8px rgba(255,255,255,.9),0 0 24px rgba(190,215,255,.75),0 0 56px rgba(130,175,255,.55),0 0 110px rgba(100,150,255,.4);animation:nameglow 4s ease-in-out infinite}
+body:has(#p-home.on) header h1,body:has(#p-home.on) header h1 a{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif!important;font-style:normal!important;font-weight:200!important;letter-spacing:0!important}
+@keyframes nameglow{0%,100%{text-shadow:0 0 8px rgba(255,255,255,.9),0 0 24px rgba(190,215,255,.75),0 0 56px rgba(130,175,255,.55),0 0 110px rgba(100,150,255,.4)}50%{text-shadow:0 0 10px #fff,0 0 30px rgba(190,215,255,.95),0 0 70px rgba(130,175,255,.75),0 0 130px rgba(100,150,255,.55)}}
+body:has(#p-home.on) header h1 a:hover,body:has(#p-home.on) header h1 a:focus-visible{animation:none}
+</style>
+<style>
+nav a[href="#portfolio"]{grid-column:2;grid-row:1;justify-self:center;align-self:start;position:relative;z-index:2}
+body:has(#p-cv.on) nav a[href="#portfolio"],body:has(#p-about.on) nav a[href="#portfolio"],body:has(#p-portfolio.on) nav a[href="#portfolio"]{grid-row:2;align-self:center}
+body:has(#p-portfolio.on) header{min-height:0;margin-bottom:40px;width:auto;margin-left:0;padding:0}
+body:has(#p-portfolio.on) header h1{font-size:56px;grid-column:2;margin-bottom:0}
+body:has(#p-portfolio.on) nav a{align-self:center}
+#p-portfolio{width:min(1320px,calc(100vw - 40px));margin-left:50%;transform:translateX(-50%);padding-bottom:10vh}
+.pf-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;border:1px solid rgba(255,255,255,.25);background:#000}
+.pf-track::-webkit-scrollbar{display:none}
+.pf-track:focus-visible{outline:1px solid rgba(255,255,255,.6)}
+.pf-s{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;position:relative;aspect-ratio:16/9;margin:0;background:#000;overflow:hidden}
+.pf-s img{display:block;width:100%;height:100%;object-fit:contain}
+.hs{position:absolute;display:block;border-radius:4px;transition:box-shadow .3s,background .3s}
+.hs:hover,.hs:focus-visible{background:rgba(190,215,255,.14);box-shadow:0 0 18px rgba(170,205,255,.75);outline:none}
+.pf-bar{display:flex;align-items:center;justify-content:center;gap:28px;margin-top:18px}
+.pf-bar button{width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.35);color:#fff;font:200 26px/1 var(--display);padding:0 0 3px;transition:box-shadow .3s,opacity .3s}
+.pf-bar button:hover:not(:disabled),.pf-bar button:focus-visible{box-shadow:0 0 16px rgba(190,215,255,.8);outline:none}
+.pf-bar button:disabled{opacity:.3}
+.pf-count{min-width:76px;text-align:center;font-size:16px;font-variant-numeric:tabular-nums;color:#fff}
+.ts{container-type:inline-size}
+.ts .in{height:100%;overflow:auto;padding:3cqw 3.6cqw}
+.ts h2{font:200 2.3cqw/1.1 var(--display);margin:0 0 1.6cqw}
+.ts .cols{column-count:2;column-gap:4cqw;font-size:1cqw;line-height:1.42}
+.ts .e{break-inside:avoid;margin-bottom:1.5cqw}
+.ts .e b{display:block;font-weight:500;font-size:1.1cqw;color:#fff}
+.ts .e p{margin:0;color:rgba(255,255,255,.82)}
+.ts .e a{display:inline-block;margin:.3em 1.4em 0 0;color:#fff;text-decoration:underline;text-underline-offset:3px}
+.ts .e a:hover{text-shadow:0 0 10px #fff,0 0 26px rgba(150,190,255,.9)}
+@media (max-width:760px){.pf-s.ts{aspect-ratio:auto}.ts .cols{column-count:1;font-size:15px}.ts h2{font-size:22px;margin-bottom:16px}.ts .e{margin-bottom:18px}.ts .e b{font-size:16px}.ts .in{padding:20px}}
+</style>
+<style>
+header nav{display:flex;justify-content:center;gap:clamp(26px,5vw,52px);grid-column:1/-1;grid-row:1;align-self:start;position:relative;z-index:2}
+body:has(#p-cv.on) header nav,body:has(#p-about.on) header nav,body:has(#p-portfolio.on) header nav{grid-row:2;align-self:center}
+</style>
+<style>
+.pf-track{border:0;border-radius:8px;background:#000;box-shadow:0 0 0 1px rgba(210,225,255,.22),0 0 36px rgba(150,190,255,.22),0 0 90px rgba(120,170,255,.12)}
+.pf-s{border-radius:8px;overflow:hidden}
+.pf-s img{transform:scale(1.008);background:#000}
+</style>
+<style>
+.pf-edge{position:absolute;left:0;top:0;width:100%;height:0;border-radius:8px;padding:1.5px;pointer-events:none;opacity:0;transition:opacity .5s;background:radial-gradient(260px circle at var(--x,50%) var(--y,50%),rgba(225,238,255,.75),rgba(170,200,255,.25) 45%,transparent 75%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+</style>
+<style>body:has(#p-about.on) .wrap{max-width:920px}</style>
+<style>body:has(#p-home.on) header h1 a{animation:none!important;text-shadow:0 0 6px rgba(255,255,255,.45),0 0 20px rgba(190,215,255,.32),0 0 50px rgba(130,175,255,.2)}
+body:has(#p-home.on) header h1 a:hover,body:has(#p-home.on) header h1 a:focus-visible{text-shadow:0 0 8px rgba(255,255,255,1),0 0 24px rgba(190,215,255,.95),0 0 56px rgba(130,175,255,.8),0 0 110px rgba(100,150,255,.6)}</style>
+<style>.ts .cols{display:grid;grid-template-columns:1fr 1fr;column-count:auto;align-items:start}.ts .col{min-width:0}@media (max-width:760px){.ts .cols{grid-template-columns:1fr}}</style>
+<style>#flare{display:none!important}@media (hover:hover) and (pointer:fine){html,body,body *{cursor:auto!important}a,a *,button{cursor:pointer!important}}</style>
+<style>body:has(#p-home.on) header nav a{font-size:21px}body:has(#p-home.on) header nav{position:fixed;top:24px;left:23px;right:-29px;grid-row:auto;align-self:auto;justify-content:flex-end}</style>
+</head>
+<body>
+<style>
+.wrap{max-width:760px;margin:0 auto}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px 16px;margin-bottom:56px}
+h1{font:100 56px/1 var(--display)}h1 a{font-weight:100}h1 a{text-decoration:none}
+nav{display:contents}nav a{text-decoration:none;font-weight:200;font-size:18px}nav a[aria-current]{color:var(--red)}
+h1{grid-column:2;grid-row:1}
+nav a[href="#about"]{grid-column:1;grid-row:1;justify-self:start}
+nav a[href="#cv"]{grid-column:3;grid-row:1;justify-self:end}
+.page{display:none}.page.on{display:block}
+p+p{margin-top:16px}
+h2{font:200 24px/1.2 var(--display);margin:48px 0 8px}
+.page>h2:first-child{margin-top:0}
+ul{list-style:none}
+li{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--line)}
+li span{color:var(--mute)}
+figure{margin:0 0 32px}
+.ph{aspect-ratio:4/3;border:1px solid var(--line);display:grid;place-items:center;color:var(--mute);font-size:14px;text-align:center;padding:16px}
+figcaption{margin-top:8px}figcaption span{color:var(--mute);display:block}
+</style>
+<video id="bg" src="bg.mp4" poster="photo.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+<div id="veil"></div>
+<div class="wrap">
+<header>
+<h1><a href="#home" aria-label="Embaci">Embaci</a></h1>
+<nav><a href="#about">About</a><a href="#portfolio">Portfolio</a><a href="#cv">CV</a></nav>
+</header>
+
+<main>
+<section class="page on" id="p-home"></section>
+
+<section class="page" id="p-about">
+<p>Embaci (Maya Charles) is an artist and musician of Trinidadian heritage, born and based in Brooklyn, New York. Her practice weaves sound, technology, and storytelling into celestial, shape-shifting forms. At the center is her voice, which moves between resonance and distortion and works as both instrument and portal. Trained as a contralto in opera and jazz, she pairs classical technique with experimental production, using improvisation and play to dissolve the boundaries between genres.</p>
+<p>She came up through underground and club music shortly after high school. Her 2016 mixtape <a href="https://www.thefader.com/2016/09/09/embaci-non-vs-naafi-elysia-crampton-angel-ho" target="_blank" rel="noopener"><em>NON vs NAAFI</em></a> drew wide attention in those circles and carried her voice to new audiences. She then stepped back from regular performing to earn a BA in New Media at SUNY Purchase, where she began working with code and video. There she studied under Liz Phillips, the American artist and pioneer of interactive sound art and sound sculpture. Phillips introduced her to sound as a sculptural medium, an idea that still anchors Embaci’s interdisciplinary practice, where she lets the material and the true spirit of each work shape its form and the story it tells.</p>
+<p>As a composer and producer, she works with synthesizers alongside a strong, classically grounded vocal technique. She gathers voice messages, scraps of film and audiobook dialogue, the low hum of a television in another room, and the wind on a late-night walk. She layers these into immersive, multidimensional compositions that stretch her voice past conventional lyric. Her work is often collaborative. She works frequently with Chuquimamani-Condori, and she curates and performs for <a href="https://si11age.bandcamp.com" target="_blank" rel="noopener">SILLAGE</a>, the experimental music event series and record label created by 8ULENTINA in New York City.</p>
+<p>Her 2025 EP <a href="https://embaci.bandcamp.com/album/assignment-one" target="_blank" rel="noopener"><em>ASSIGNMENT ONE</em></a> began as an assignment she set for herself to break through a period of writer’s block. That renewed momentum carried her to <a href="https://labecque.ch/en/embaci/" target="_blank" rel="noopener">La Becque</a> in Switzerland, where, as a 2026 residency laureate, she developed <em>Lilt Shimmer</em>. This performance and score traces sound back to its origins and parallels the emergence of life from water. She also led a workshop in Geneva that was documented in a short film for <a href="https://bubblegumclub.org/articles/lilt-shimmer-through-currents" target="_blank" rel="noopener">Bubblegum Magazine</a>. Back in New York, at <a href="https://www.newinc.org" target="_blank" rel="noopener">NEW INC</a>, she and her grandmother created <a href="https://www.youtube.com/live/FVQ96vAoS30?si=HYrrh4J21WrwMqVN&amp;t=13191" target="_blank" rel="noopener"><em>RIFTAWAY</em></a>, a quilt-based sonic score that lives as both textile and code. Through a custom web and AR experience, viewers hold a device to each hand-sewn patch to release sound, voice, and collage into a live composition.</p>
+<p>Her ethereal voice, as intimate as it is commanding, and her evocative, poetic lyricism have brought her to stages and galleries around the world, including HAU Hebbel am Ufer and the Volksbühne in Berlin, the ICA in London, the Bourse de Commerce – Pinault Collection in Paris, Wiener Festwochen in Vienna, and MoMA PS1 and ISSUE Project Room in New York. Her work has also earned her a place in NEW INC’s Year 12 Extended Realities track, selection as a 2026 La Becque Principal Residency laureate, and a 2026 Black Public Media Fellowship at the Johnny Carson Center for Emerging Media Arts.</p>
+<p style="margin-top:2.2em;padding-top:1.2em;border-top:1px solid rgba(255,255,255,.25);font-size:.9em">Contact: <a href="mailto:embacime@gmail.com">embacime@gmail.com</a></p>
+</section>
+
+<section class="page" id="p-portfolio">
+<div class="pf-track" id="pftrack" tabindex="0" aria-label="Portfolio pages"></div>
+<div class="pf-bar"><button type="button" id="pfprev" aria-label="Previous page">‹</button><div class="pf-count"><span id="pfn">1</span> / 20</div><button type="button" id="pfnext" aria-label="Next page">›</button></div>
+<template id="pftext"><div class="in"><h2>Selected Works</h2><div class="cols"><div class="col"><div class="e"><b>ISSUE Project Room (2024)</b><p>Performance as part of Chuquimamani-Condori / Embaci at ISSUE Project Room<br>Videography by Sylver Wallace. Audio recorded &amp; mixed by Jackson Kovalchik.<br>Additional visual and audio edit by Embaci</p><a href="https://vimeo.com/1051197733/4bfb4c25ff?share=copy" target="_blank" rel="noopener">Full Performance</a></div><div class="e"><b>RIFTAWAY (2026)</b><p>Quilt-based sonic score<br>Sewn by Embaci and Wilma Charles<br>Hand-sewn quilt, browser-based AR, image classification (MobileNet/KNN)<br>(38 × 57 in.)</p><a href="https://www.youtube.com/live/FVQ96vAoS30?si=HYrrh4J21WrwMqVN&amp;t=13191" target="_blank" rel="noopener">NEW INC DEMO2026: Extended Realities Track Talk</a></div><div class="e"><b>Lilt Shimmer (2026)</b><p>Performance at La Becque residency<br>Composed and produced by: Embaci<br>Lilt Shimmer fish necklace, hand-glazed ceramic wearable piece inspired by the cascadura and flying fish.<br>Research Tapestry: muslin, paper, plastic-fused image transfers (saran wrap), cloth, printed notation and Ableton session scores (4 × 7 ft.)</p><a href="https://drive.google.com/drive/folders/1b6MoGhoJYhX_Pc97Lz4NYtcysRvFtnhz?usp=sharing" target="_blank" rel="noopener">Lilt Shimmer Score</a><a href="https://labecque.ch/en/embaci/" target="_blank" rel="noopener">Residency Page</a></div><div class="e"><b>ASSIGNMENT ONE (2025)</b><p>Self-released EP<br>All tracks written and produced by Embaci</p><a href="https://embaci.bandcamp.com/album/assignment-one" target="_blank" rel="noopener">Full Audio</a></div></div><div class="col"><div class="e"><b>THE OTHER QUEEN OF MEMPHIS (2026)</b><p>Directed by: Luna Mahoux<br>Cast: Chasity Daniels (La Chat)<br>Cinematography / Editing: Kevin Elamrani-Lince<br>Music / Score: Ssaliva &amp; Embaci<br>Sound: Gabriel Naghmouchi<br>Produced by: Le Fresnoy – Studio national des arts contemporains</p><a href="https://drive.google.com/file/d/1sx4MeNu9dO9a_HqAbpq0bV06SD2hHZgN/view?usp=sharing" target="_blank" rel="noopener">Trailer</a></div><div class="e"><b>Tiniest Whisper (2022)</b><p>Music Video<br>Written by Embaci. Produced by Embaci, additional production by Dasychira. Mixing and mastering by Dream Box Office<br>Directed by Rodan Tekle &amp; Kyunghee Jwa (Studio Junbi)<br>Director of Photography: Daniel Vignal. Executive Producers: Nicole Van Straatum &amp; Sara McDowell, See Me Creative</p><a href="https://www.youtube.com/watch?v=zzroDi28bfw" target="_blank" rel="noopener">Full Music Video</a></div><div class="e"><b>Currents: Sonic Maps of Diasporic Waters at La Becque Residency (2026)</b><p>Directed by: Embaci &amp; Jamal Nxedlana<br>Curated by Embaci &amp; Tanya Moyo<br>Supported by La Becque</p><a href="https://www.youtube.com/watch?v=gCxqSwGRP_c&amp;t=27s" target="_blank" rel="noopener">Full film</a><a href="https://bubblegumclub.org/articles/lilt-shimmer-through-currents" target="_blank" rel="noopener">Text Recollection</a></div><div class="e"><b>Star of Origin (Chuqui Chinchay) (2024)</b><p>Performance at Echo Correspondence Residency<br>Composed and produced by: Embaci<br>Chuqui Chinchay painting by Chuquimamani-Condori<br>Filming &amp; Editing: David Buchas</p><a href="https://drive.google.com/file/d/1JpF7Twx5KGdMuBjcNqhVP1EiHGHHbTd5/view?usp=sharing" target="_blank" rel="noopener">Full Performance archive</a></div></div></div></div></template>
+<template id="pftext2"><div class="in"><h2>Selected Works</h2><div class="cols"><div class="col"><div class="e"><b>Notebook and IndieFest: Future Mythologies with 8ULENTINA &amp; Embaci (2026)</b><p>Performed and composed by 8ULENTINA &amp; Embaci<br>Performance at ANNEX<br>Filming &amp; Editing: Nancy Lee</p><a href="https://drive.google.com/file/d/1LQHslGkPFL2j2K8OKY9sT5UHyOL0LZ3s/view?usp=sharing" target="_blank" rel="noopener">Full Performance</a></div><div class="e"><b>Aviva Silverman: The Cure with SIGRID LAUREN and EMBACI (2025)</b><p>Performance at Salma Sarriedine<br>Written and produced by Embaci<br>Performed and composed by Embaci<br>Filming &amp; Editing: Aviva Silverman</p><a href="https://drive.google.com/file/d/1JV9asDc20AI9MUeH9DNDXuaQt6iDyMik/view?usp=sharing" target="_blank" rel="noopener">Video Documentation</a></div><div class="e"><b>LMCC Tropical Frequencies – Governors Island (2024)</b><p>Performance at Governors Island<br>Curated by Kiara Cristina of PROCESSA<br>Composed and produced by: Embaci</p><a href="https://youtu.be/WXHKe61x1IY" target="_blank" rel="noopener">Full Audio archive</a></div><div class="e"><b>Flute Boy + Child’s Play (2022)</b><p>Sound installation commissioned by The Bourse de Commerce – Pinault Collection<br>Written and produced by Embaci<br>Featuring narration by JJ Smith</p><a href="https://www.youtube.com/watch?v=FTVJceyW53k" target="_blank" rel="noopener">Video Documentation</a><a href="https://embaci.bandcamp.com/track/flute-boy-childs-play" target="_blank" rel="noopener">Full Audio</a></div></div><div class="col"><div class="e"><b>THE GREAT DISAPPOINTMENT (2017)</b><p>Performed by: Nkisi, Ligia Lewis, Jonathan Gonzalez, Angel-Ho, Justin Francis Kennedy, Chino Amobi, DJ Lady Lane, Embaci<br>Filming: CTM Festival at HAU 2 Berlin, February 2017<br>Choreography: Ligia Lewis<br>Editing: Matthew Wilson<br>Lighting / Dramaturgy: Ariel Efraim Ashbel<br>Assistant: Joseph Wegmann</p><a href="https://vimeo.com/211149761" target="_blank" rel="noopener">Full Video Documentation</a></div></div></div></div></template>
+</section>
+
+<section class="page" id="p-cv">
+<p class="cvhead">Maya Charles / Embaci<br>b. 1997, Brooklyn, NY</p>
+<h2>Education</h2>
+<ul><li>BA in New Media, Magna Cum Laude, State University of New York at Purchase (Purchase, NY)<span>2022</span></li><li>School for Poetic Computation (SFPC), Fall 2021: Recreating the Past (New York, NY)<span>2021</span></li></ul>
+<h2>Performances</h2>
+<ul>
+<li>Luna Mahoux: Carte blanche – Arsenic – Centre d’art scénique contemporain (Lausanne, Switzerland)<span>2026</span></li>
+<li>La Becque: Open Studios – (Vevey, Switzerland)</li>
+<li>Dampfzentrale: lazy club – (Bern, Switzerland)</li>
+<li>Halcyon Veil LIVE showcase – Nightclub 101 (Manhattan, New York)</li>
+<li>The Other Queen of Memphis – A Film by Luna Mahoux with Chasity Daniels / Embaci (live) – Stall 6 (Zürich, Switzerland)<span>2025</span></li>
+<li>Montez Press Radio: La Chat, Tommy Wright III, DJ Spanish Fly, Embaci, keiyaA (DJ set) – Sugar Hill Disco (Brooklyn, New York)</li>
+<li>SILLAGE at Company Gallery: Embaci, 8ULENTINA, STEMLINES (Manhattan, New York)</li>
+<li>KIN: A Festival of Memory and Imagination presents THE SOUND OF RECONSTRUCTION – WSA (Manhattan, New York)</li>
+<li>Aviva Silverman: The Cure with SIGRID LAUREN and EMBACI – Salma Gallery (Manhattan, New York)</li>
+<li>Future Mythologies: 8ULENTINA (NYC) + Embaci (NYC) w/ MIIIA (CH/CA) + Melt – The Annex (Vancouver, Canada)</li>
+<li>Klein / LA Timpa / Embaci – The White Hotel (Manchester, UK)<span>2024</span></li>
+<li>L’Rain – I Killed Your Dog Tour (Support: Embaci) – Volksbühne (Berlin, Germany)</li>
+<li>L’Rain – I Killed Your Dog Tour (Support: Embaci) – Kampnagel (Hamburg, Germany)</li>
+<li>Dweller [LIVE]: Strangeness of Dub – Public Records (Brooklyn, NY)</li>
+<li>HYPERREALITY – Werk X-Petersplatz (Vienna, Austria)</li>
+<li>2024 NY Art Book Fair ~ Opening Night Printed Matter – (New York, NY)</li>
+<li>Mirage by OESHIXA – La Marbrerie (Paris, France)</li>
+<li>LMCC Tropical Frequencies – Governors Island (New York, NY)</li>
+<li>CHUQUIMAMANI-CONDORI / EMBACI – Issue Project Room (New York, NY)</li>
+<li>SCRAAATCH with Kamau Amu Patton & Embaci – Canada Gallery (New York, NY)</li>
+<li>Warm Up 2023 – MoMA PS1 (New York, NY)<span>2023</span></li>
+<li>Joanne Robertson with Embaci – Union Pool (Brooklyn, NY)</li>
+<li>Peter BD presents: Connection – Canada Gallery (New York, NY)</li>
+<li>Klein – MoMA PS1 (New York, NY)<span>2019</span></li>
+<li>Embaci at Yale Union – Yale Union (Portland, OR)<span>2018</span></li>
+<li>Interzona – Zürcher Theater Spektakel (Zürich, Switzerland)</li>
+<li>New Sounds Presents: Laurel Halo & Embaci, Electric Nights – National Sawdust (Brooklyn, NY)</li>
+<li>It’s Get Better V – Institute of Contemporary Art (London, UK)<span>2017</span></li>
+<li>Hyperreality – Wiener Festwochen (Vienna, Austria)</li>
+<li>The Great Disappointment – CTM Festival / HAU Hebbel am Ufer (Berlin, Germany)</li>
+<li>Progress Bar – Sonic Acts (Amsterdam, Netherlands)</li>
+</ul>
+<h2>Residencies & Programs</h2>
+<ul>
+<li>The Black Public Media (BPM) Residency at the Johnny Carson Center for Emerging Media Arts (Lincoln, Nebraska)<span>2026</span></li>
+<li>La Becque, Principal Residency Program, Lilt Shimmer (Vevey, Switzerland)<span>2026</span></li>
+<li>NEW INC, Extended Realities Track, Year 12 (New York, NY)<span>2025–2026</span></li>
+<li>Echo Correspondence, Star of Origin (Chuqi Chinchay) with Chuquimamani-Condori (Vienna, Austria)<span>2024</span></li>
+</ul>
+<h2>Commissions & Scoring</h2>
+<ul>
+<li>The Other Queen of Memphis – A Film by Luna Mahoux with La Chat (Chasity Daniels)<span>2024</span></li>
+<li>SLC Dance Performance Project – Ogemdi Ude (Sarah Lawrence College, Bronxville, NY)<span>2024</span></li>
+<li>AW24 “FLÂNEUR” – Samuel Slattery (London, United Kingdom)<span>2024</span></li>
+<li>Cameo – Ogemdi Ude (Gibney Dance, New York, NY)<span>2023</span></li>
+<li>Flute Boy & Child’s Play – The Bourse de Commerce – Pinault Collection (Paris, France)<span>2022</span></li>
+<li>EMBACI & DASYCHIRA: SEASONS IN A QUASAR – ISSUE Project Room (New York, NY)<span>2021</span></li>
+<li>AAC Sound Series Mix #17: Embaci – Abrons Arts Center (New York, NY)<span>2020</span></li>
+<li>The Great Disappointment – NON Worldwide (Berlin, Germany)<span>2017</span></li>
+</ul>
+<h2>Honors & Awards</h2>
+<ul><li>Excellence in Advanced Standing Portfolio – SUNY Purchase (Purchase, NY)<span>2020</span></li></ul>
+</section>
+</main>
+</div>
+<script>
+function show(){
+  var h=location.hash.slice(1);var about=h==='about';if(!document.getElementById('p-'+h))h='home';
+  document.querySelectorAll('.page').forEach(function(s){s.classList.toggle('on',s.id==='p-'+h)});
+  document.querySelectorAll('nav a').forEach(function(a){a.getAttribute('href')===(about?'#about':'#'+h)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
+  document.body.classList.toggle('inner',h!=='home');
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',show);
+addEventListener('scroll',function(){if(document.getElementById('p-home').classList.contains('on'))document.body.classList.toggle('inner',scrollY>innerHeight*.3)});
+document.querySelector('a[href="#about"]').addEventListener('click',function(){if(location.hash==='#about')show()});show();
+</script>
+<div id="flare" aria-hidden="true"><i class="halo"></i><i class="streak"></i><i class="core"></i><i class="g g1"></i><i class="g g2"></i></div>
+<script>
+(function(){
+  if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+  var f=document.getElementById('flare'),core=f.querySelector('.core'),streak=f.querySelector('.streak'),halo=f.querySelector('.halo'),g1=f.querySelector('.g1'),g2=f.querySelector('.g2');
+  g1.style.cssText='width:26px;height:26px;background:radial-gradient(circle,rgba(110,160,255,.5),rgba(110,160,255,0) 70%)';
+  g2.style.cssText='width:10px;height:10px;background:radial-gradient(circle,rgba(230,240,255,.85),rgba(230,240,255,0) 70%)';
+  var mx=innerWidth/2,my=innerHeight/2,x=mx,y=my,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function put(el,px,py){el.style.left=px+'px';el.style.top=py+'px'}
+  function draw(){
+    x+=(mx-x)*(reduce?1:.28);y+=(my-y)*(reduce?1:.28);
+    put(core,x,y);put(streak,x,y);put(halo,x,y);
+    var cx=innerWidth/2,cy=innerHeight/2;
+    put(g1,cx+(cx-x)*.35,cy+(cy-y)*.35);put(g2,cx+(cx-x)*.7,cy+(cy-y)*.7);
+    requestAnimationFrame(draw);
+  }
+  addEventListener('pointermove',function(e){mx=e.clientX;my=e.clientY;f.classList.add('on')});
+  document.addEventListener('mouseleave',function(){f.classList.remove('on')});
+  draw();
+})();
+</script>
+<script>
+(function(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||!('IntersectionObserver' in window))return;
+  var R=function(a,b){return a+Math.random()*(b-a)},S=function(){return Math.random()<.5?-1:1};
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -6% 0px'});
+  document.querySelectorAll('.text-fx-off').forEach(function(p){
+    var parts=p.textContent.split(''),i=0;p.textContent='';
+    parts.forEach(function(t){
+      if(!t)return;
+      var s=document.createElement('span');s.textContent=t;
+      if(/^\s+$/.test(t)){s.style.whiteSpace='pre-wrap';s.style.display='inline';p.appendChild(s);return}
+      s.className='w pre';
+      s.style.setProperty('--x',S()*R(150,520)+'px');s.style.setProperty('--y',R(90,420)+'px');
+      s.style.setProperty('--r',S()*R(40,200)+'deg');s.style.setProperty('--s',R(.15,3.4).toFixed(2));
+      s.style.setProperty('--d',(i*130)+'ms');i++;
+      p.appendChild(s);io.observe(s);
+    });
+  });
+})();
+</script>
+<style>
+#bfly{position:fixed;left:0;top:0;width:56px;height:50px;margin:-25px 0 0 -28px;z-index:40;display:none;will-change:transform;transform:translate(-200px,-200px)}
+body:has(#p-home.on) #bfly{display:block}
+#bfly::before{content:"";position:absolute;inset:-22px}
+#bfly svg{display:block;overflow:visible;filter:blur(.5px) drop-shadow(0 0 5px rgba(235,242,255,.7)) drop-shadow(0 0 16px rgba(170,200,255,.4));transition:transform .25s,filter .25s}
+#bfly:hover svg,#bfly:focus-visible svg{transform:scale(1.2);filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 26px rgba(130,175,255,.95))}
+#bfly:focus-visible{outline:none}
+#bfly .wings{transform-origin:225px 200px;animation:flap .16s ease-in-out infinite alternate}
+#bfly.rest .wings{animation-duration:.9s}
+#bfly.slow .wings{animation-duration:.34s}
+@keyframes flap{from{transform:scaleX(1)}to{transform:scaleX(.22)}}
+#bnote{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);padding:8px 14px;border:1px solid rgba(255,255,255,.4);font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:60;white-space:nowrap}
+#bnote.on{opacity:1}
+</style>
+<script>
+(function(){
+  var VIDEO_URL='https://www.youtube.com/watch?v=zzroDi28bfw';
+  var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var home=document.getElementById('p-home');
+  var a=document.createElement('a');
+  a.id='bfly';a.href=VIDEO_URL||'#';a.setAttribute('aria-label','Watch video');
+  if(VIDEO_URL){a.target='_blank';a.rel='noopener'}
+  a.innerHTML='<svg viewBox="0 0 450 400" width="56" height="50" aria-hidden="true"><defs><linearGradient id="bw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#eef4ff"/></linearGradient><path id="bwing" d="M232 180C275 150 345 148 395 160C425 168 425 190 410 205C390 225 365 245 345 262C340 280 320 310 285 332C270 338 250 334 240 326L231 240L231 185Z"/></defs><g class="wings" fill="url(#bw)" fill-opacity=".85"><use href="#bwing"/><use href="#bwing" transform="translate(450 0) scale(-1 1)"/></g><circle cx="225" cy="176" r="7" fill="#fff"/><rect x="220" y="178" width="10" height="90" rx="5" fill="#fff" fill-opacity=".95"/><path d="M222 169L182 92M228 169L268 92" stroke="#fff" stroke-width="3.5" stroke-linecap="round" fill="none"/><circle cx="181" cy="91" r="4.5" fill="#fff"/><circle cx="269" cy="91" r="4.5" fill="#fff"/></svg>';
+  document.body.appendChild(a);
+  var note=document.createElement('div');note.id='bnote';note.textContent='Video link coming soon';document.body.appendChild(note);
+  var nt;
+  a.addEventListener('click',function(e){if(!VIDEO_URL){e.preventDefault();note.classList.add('on');clearTimeout(nt);nt=setTimeout(function(){note.classList.remove('on')},2200)}});
+  var R=function(lo,hi){return lo+Math.random()*(hi-lo)};
+  var TOP=[.2,.36,.17,.36,.36,.17];
+  function letter(i){
+    var h=document.querySelector('h1 a'),n=h&&h.firstChild;
+    if(!n||n.nodeType!==3)return null;
+    var r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);
+    var b=r.getBoundingClientRect();
+    return {x:b.left+b.width/2,y:b.top+b.height*TOP[i]-12};
+  }
+  var x=-80,y=innerHeight*.3,rot=90,seg=null,mode='fly',restUntil=0,count=0,cur=2,wasHome=false;
+  function rnd(){return {x:R(innerWidth*.08,innerWidth*.92),y:R(innerHeight*.12,innerHeight*.85)}}
+  function go(to,dur,land,now){
+    seg={x0:x,y0:y,x1:to.x,y1:to.y,cx:(x+to.x)/2+R(-220,220),cy:(y+to.y)/2+R(-180,180),t0:now,dur:dur,land:land};
+    mode='fly';a.classList.remove('rest');
+  }
+  function next(now){
+    count++;
+    if(count%3===0){
+      var i;do{i=Math.floor(R(0,6))}while(i===cur);
+      var L=letter(i);
+      if(L){cur=i;go(L,R(5000,7000),true,now);return}
+    }
+    go(rnd(),R(4500,6800),false,now);
+  }
+  function tick(now){
+    requestAnimationFrame(tick);
+    if(!home.classList.contains('on')){wasHome=false;return}
+    if(reduce){var S=letter(2);if(S){a.classList.add('rest');a.style.transform='translate('+S.x+'px,'+S.y+'px)'}return}
+    if(!wasHome){wasHome=true;x=-80;y=innerHeight*.3;rot=90;seg=null;mode='fly';count=0}
+    if(!seg&&mode==='fly')next(now);
+    if(mode==='rest'){
+      var L=letter(cur);if(L){x=L.x;y=L.y}
+      rot+=(((0-rot+540)%360)-180)*.12;
+      if(now>restUntil)next(now);
+    }else if(seg){
+      if(seg.land){var L2=letter(cur);if(L2){seg.x1=L2.x;seg.y1=L2.y}}
+      var p=Math.min(1,(now-seg.t0)/seg.dur);
+      var e=seg.land?1-Math.pow(1-p,1.8):(p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2),u=1-e;a.classList.toggle('slow',!!seg.land&&p>.7);
+      x=u*u*seg.x0+2*u*e*seg.cx+e*e*seg.x1;
+      y=u*u*seg.y0+2*u*e*seg.cy+e*e*seg.y1+Math.sin(now/170)*7*(seg.land?1-p:1);
+      var dx=2*u*(seg.cx-seg.x0)+2*e*(seg.x1-seg.cx),dy=2*u*(seg.cy-seg.y0)+2*e*(seg.y1-seg.cy);
+      var tg=Math.atan2(dy,dx)*180/Math.PI+90;
+      if(seg.land&&p>.7)tg=0;
+      rot+=(((tg-rot+540)%360)-180)*.14;
+      if(p>=1){
+        if(seg.land){mode='rest';restUntil=now+R(5000,7500);a.classList.add('rest');seg=null}
+        else{seg=null;next(now)}
+      }
+    }
+    a.style.transform='translate('+x+'px,'+y+'px) rotate('+rot+'deg)';
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+<script>
+(function(){
+  var track=document.getElementById('pftrack');if(!track)return;
+  var N=20,TEXT={3:'pftext',4:'pftext2'},cnt=document.getElementById('pfn'),prev=document.getElementById('pfprev'),next=document.getElementById('pfnext');
+  var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var HS={8:[[24.8,93.6,47.4,3.7,'https://www.youtube.com/live/FVQ96vAoS30?si=HYrrh4J21WrwMqVN&t=13191','Watch the NEW INC Demo 2026 talk']]};
+  for(var i=1;i<=N;i++){
+    var f=document.createElement('figure');f.className='pf-s';
+    if(TEXT[i]){f.classList.add('ts');f.innerHTML=document.getElementById(TEXT[i]).innerHTML}
+    else{
+      var im=new Image();im.src='portfolio/p'+(i<10?'0':'')+i+'.jpg';im.alt='Portfolio page '+i+' of '+N;im.width=1800;im.height=1013;im.decoding='async';if(i>2)im.loading='lazy';
+      f.appendChild(im);
+      (HS[i]||[]).forEach(function(h){var a=document.createElement('a');a.className='hs';a.href=h[4];a.target='_blank';a.rel='noopener';a.setAttribute('aria-label',h[5]);a.style.cssText='left:'+h[0]+'%;top:'+h[1]+'%;width:'+h[2]+'%;height:'+h[3]+'%';f.appendChild(a)});
+    }
+    track.appendChild(f);
+  }
+  function idx(){var w=track.clientWidth||1;return Math.max(0,Math.min(N-1,Math.round(track.scrollLeft/w)))}
+  function sync(){var k=idx();cnt.textContent=k+1;prev.disabled=k===0;next.disabled=k===N-1}
+  function go(k){k=Math.max(0,Math.min(N-1,k));track.scrollTo({left:k*track.clientWidth,behavior:reduce?'auto':'smooth'})}
+  var raf;track.addEventListener('scroll',function(){cancelAnimationFrame(raf);raf=requestAnimationFrame(sync)},{passive:true});
+  prev.addEventListener('click',function(){go(idx()-1)});
+  next.addEventListener('click',function(){go(idx()+1)});
+  addEventListener('keydown',function(e){
+    if(!document.getElementById('p-portfolio').classList.contains('on'))return;
+    if(e.key==='ArrowRight'){e.preventDefault();go(idx()+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(idx()-1)}
+  });
+  addEventListener('resize',function(){go(idx())});
+  sync();
+})();
+</script>
+<script>
+(function(){
+  var sec=document.getElementById('p-portfolio'),tr=document.getElementById('pftrack');if(!sec||!tr)return;
+  var e=document.createElement('div');e.className='pf-edge';sec.appendChild(e);
+  function fit(){e.style.height=tr.offsetHeight+'px'}
+  sec.addEventListener('pointermove',function(ev){var r=tr.getBoundingClientRect();e.style.setProperty('--x',(ev.clientX-r.left)+'px');e.style.setProperty('--y',(ev.clientY-r.top)+'px');fit();e.style.opacity=1});
+  sec.addEventListener('pointerleave',function(){e.style.opacity=0});
+  addEventListener('resize',fit);fit();
+})();
+</script>
+</body>
+</html>
